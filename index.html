@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>TKStudios links</title>
-<meta name="claude:search" content="Links page for TKStudios, a Roblox game studio, and its games Operation Nightwatch and Sneak a pet. It has a play button for each game, links to the Roblox group, Discord, Instagram, TikTok and YouTube, game codes to copy and pictures of the game. A dark night scene with orange accents, similar to a Linktree page.">
+<meta name="claude:search" content="Links page for TKStudios, a Roblox game studio, and its games Operation Nightwatch and Sneak a pet. It has a play button for each game, links to the Roblox group, Discord, Instagram, TikTok and YouTube, game codes to copy and pictures of the game. A slider on the left switches between the games, and the whole page takes the look of the game you scroll to. Similar to a Linktree page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Play Operation Nightwatch and Sneak a pet free on Roblox, and find TKStudios on Discord, Instagram, TikTok and YouTube.">
 <meta name="theme-color" content="#080b11">
@@ -19,110 +19,161 @@
 @font-face{font-family:BC;font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2)}
 @font-face{font-family:Barlow;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2)}
 @font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2)}
+
+/* One theme for each game. The name is the game's id in GAMES below. */
+.t-nightwatch{--bg:#080b11;--panel:#16202f;--over:#21304a;--soft:#b9c1cf;--line:#2b3648;--accent:#ff8a2a;--accent2:#ffa04f;--on:#0a0d13;--r:10px;--title:800 30px/1.05 BC,Impact,sans-serif;--label:600 23px/1.1 BC,Impact,sans-serif;--button:800 31px/1 BC,Impact,sans-serif}
+.t-sneak-a-pet{--bg:#4a1fa3;--panel:#6535c9;--over:#7746de;--soft:#e6dcff;--line:#7d52dc;--accent:#ffc83d;--accent2:#ffd76e;--on:#2c1266;--r:20px;--title:700 27px/1.1 Fredoka,system-ui,sans-serif;--label:700 19px/1.15 Fredoka,system-ui,sans-serif;--button:700 26px/1 Fredoka,system-ui,sans-serif}
+
 *{box-sizing:border-box;min-width:0;margin:0}
-html{background:#080b11}
-body{color-scheme:dark;background:#080b11;color:#f4f2ec;font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+html{background:#080b11;scroll-behavior:smooth}
+body{color-scheme:dark;color:#f4f2ec;font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 svg{fill:currentColor;display:block;flex:none}
-h2{font:800 30px/1.05 BC,Impact,sans-serif;margin-bottom:12px}
-main{max-width:560px;margin:auto;padding-bottom:36px}
-.in{padding-inline:16px}
+
+/* Backgrounds lie on top of each other and fade when the game changes. */
+.back{position:fixed;inset:-10vh 0;z-index:-1;background:var(--bg);opacity:0;transition:opacity .6s}
+.back.on{opacity:1}
+.back.t-sneak-a-pet{background:repeating-conic-gradient(from 0deg at 50% 38%,#5527b5 0 10deg,#4a1fa3 10deg 20deg)}
+
+/* The slider with the games */
+.rail{--slot:88px;position:fixed;z-index:5;left:max(6px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);width:54px;padding:5px 0;border-radius:30px;background:var(--panel);box-shadow:0 4px 22px #0007;transition:background .6s;touch-action:none;user-select:none;-webkit-user-select:none}
+.rail button{position:relative;display:block;width:54px;height:var(--slot);padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.rail button:last-of-type{height:54px}
+.rail button::after{content:"";position:absolute;left:25px;top:56px;width:4px;height:26px;border-radius:2px;background:#fff5}
+.rail button:last-of-type::after{display:none}
+.rail img{position:absolute;left:5px;top:5px;width:44px;height:44px;border-radius:50%;pointer-events:none;opacity:.6;transition:opacity .3s}
+.rail [aria-current] img{opacity:1}
+.rail i{position:absolute;z-index:1;left:1px;top:6px;width:52px;height:52px;border-radius:50%;border:4px solid var(--accent);pointer-events:none;transition:border-color .6s}
+.rail span{position:absolute;left:62px;top:12px;padding:5px 12px;border-radius:9px;background:#000c;color:#fff;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+@media(hover:hover){.rail button:hover span{opacity:1}.rail button:hover img{opacity:1}}
+
+.game{max-width:600px;margin:auto;padding-bottom:70px;position:relative}
+.game h2{font:var(--title);margin-bottom:12px}
+.in{padding-inline:70px 14px}
 .hero{position:relative}
-.hero .pic{display:block;width:100%;height:auto;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+.hero .pic{display:block;width:100%;height:auto;aspect-ratio:1080/965;object-fit:cover;object-position:50% 30%;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
 .who{display:flex;align-items:center;gap:12px;padding:12px 16px}
 .who img{width:46px;height:46px;border-radius:50%}
-.who h1{font:800 27px/1 BC,Impact,sans-serif}
-.who p{color:#b9c1cf;font-size:15px;line-height:1.3}
-.logo{display:block;width:min(330px,80%);height:auto;margin:-78px auto 16px;position:relative}
-.play{display:flex;align-items:center;justify-content:center;gap:12px;min-height:68px;background:#ff8a2a;color:#0a0d13;border-radius:10px;font:800 31px/1 BC,Impact,sans-serif}
+.who b{display:block;font:800 27px/1 BC,Impact,sans-serif}
+.who p{color:#dfe3ea;font-size:15px;line-height:1.3}
+.logo{position:relative;margin:-74px 0 16px;min-height:60px}
+.logo img{display:block;width:min(330px,100%);height:auto}
+.word{font:700 clamp(42px,13.4vw,60px)/1 Fredoka,system-ui,sans-serif;color:#ffc83d;-webkit-text-stroke:9px #2c1266;paint-order:stroke fill;transform:rotate(-3deg);transform-origin:0 100%;white-space:nowrap}
+.about{margin:-4px 0 14px;color:var(--soft)}
+.play{display:flex;align-items:center;justify-content:center;gap:12px;min-height:68px;background:var(--accent);color:var(--on);border-radius:var(--r);font:var(--button)}
 .play svg{width:26px;height:26px}
-.row{display:flex;align-items:center;gap:16px;min-height:72px;padding:10px 16px;margin-top:10px;background:#16202f;border-radius:10px}
-.row svg{width:30px;height:30px}
-.row b,.soc b{font:600 23px/1.1 BC,Impact,sans-serif;display:block}
-.row span{color:#b9c1cf;font-size:15.5px;line-height:1.3}
+.row{display:flex;align-items:center;gap:16px;min-height:72px;padding:10px 16px;margin-top:10px;background:var(--panel);border-radius:var(--r)}
+.row svg,.soc svg{width:30px;height:30px}
+.row b,.soc b{font:var(--label);display:block}
+.row span{color:var(--soft);font-size:15.5px;line-height:1.3}
 .soc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
-.soc a{display:grid;justify-items:center;gap:9px;padding:16px 4px 13px;background:#16202f;border-radius:10px}
-.soc svg{width:30px;height:30px}.soc b{font-size:20px}
-section{margin-top:36px}
-.pet{display:block;margin:22px 0 22px;border-radius:18px;overflow:hidden;background:#5b2bc4}
-.pet img{display:block;width:100%;height:auto;aspect-ratio:16/9}
-.pet p{padding:12px 16px 0;font-size:16.5px;line-height:1.35}
-.pet .go{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px;min-height:62px;background:#ffc83d;color:#2c1266;border-radius:16px;font:700 25px/1 Fredoka,system-ui,sans-serif}
-.pet .go svg{width:24px;height:24px}
-.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:16px;padding-inline:16px;scrollbar-width:none}
+.soc a{display:grid;justify-items:center;gap:9px;padding:16px 2px 13px;background:var(--panel);border-radius:var(--r)}
+.soc b{font-size:clamp(13px,4vw,19px)}
+.part{margin-top:36px}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:70px;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
 .strip figure{flex:0 0 82%;scroll-snap-align:start}
-.strip img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:10px;background:#16202f}
-.wide img{aspect-ratio:16/9}
-figcaption{margin-top:8px;font:600 21px/1.15 BC,Impact,sans-serif}
-.code{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid #2b3648}
+.strip img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r);background:var(--panel)}
+.t-sneak-a-pet .strip img{aspect-ratio:16/9}
+figcaption{margin-top:8px;font:var(--label)}
+.code{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
 .code div{flex:1}.code b{font:800 27px/1.1 BC,Impact,sans-serif;display:block}
-.code span,.how{color:#b9c1cf;font-size:15.5px}
+.code span,.how{color:var(--soft);font-size:15.5px}
 .code button{font:600 20px/1 BC,Impact,sans-serif;color:#0a0d13;background:#f4f2ec;border:0;border-radius:8px;min-height:46px;min-width:88px;cursor:pointer}
-footer{margin-top:34px;color:#8f99aa;font-size:14px}
-@media(hover:hover){.row:hover,.soc a:hover{background:#21304a}.play:hover{background:#ffa04f}.pet:hover .go{background:#ffd76e}}
+footer{padding-bottom:36px;color:#dfe3ea;font-size:14px;text-align:center}
+@media(hover:hover){.row:hover,.soc a:hover{background:var(--over)}.play:hover{background:var(--accent2)}}
 @media(min-width:900px){
- main{max-width:none;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(400px,560px);gap:0 56px;padding:0 56px 0 0;min-height:100vh}
+ .rail{left:16px}
+ .game{max-width:none;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(400px,560px);gap:0 56px;padding:0 56px 0 0;min-height:100vh}
  .hero{position:sticky;top:0;height:100vh;overflow:hidden}
- .hero .pic{height:100%;object-fit:cover;object-position:58% 20%;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
- .rest{padding-block:28px 40px}.in{padding-inline:0}.who{padding:0 0 22px}
- .logo{margin:0 0 22px;width:min(440px,100%)}
- .strip{padding-inline:0;scroll-padding:0}.strip figure{flex-basis:62%}
+ .hero .pic{height:100%;object-position:58% 20%;-webkit-mask:linear-gradient(90deg,#000 80%,transparent);mask:linear-gradient(90deg,#000 80%,transparent)}
+ .t-sneak-a-pet .hero .pic{object-position:60% 50%}
+ .rest{padding-block:28px 60px}.in{padding-inline:0}.who{padding:0 0 24px}
+ .logo{margin:0 0 22px}.logo img{width:min(440px,100%)}.word{font-size:66px;margin-top:10px}
+ .strip{scroll-padding:0}.strip figure{flex-basis:62%}
  .hero .who{display:none}
+ footer{padding-left:90px}
 }
 @media(max-width:899px){.rest>.who{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<main>
-<div class="hero">
- <div class="who"><img src="img/tkstudios.png" alt="" width="46" height="46"><div><p style="font:800 27px/1 BC,Impact,sans-serif;color:#f4f2ec">TKStudios</p><p>We make Roblox games</p></div></div>
- <img class="pic" src="img/hero.jpg" width="1080" height="965" alt="A soldier with night vision goggles and a rifle, with a helicopter and a tank behind">
-</div>
-<div class="rest">
- <div class="who"><img src="img/tkstudios.png" alt="" width="46" height="46"><div><p style="font:800 27px/1 BC,Impact,sans-serif;color:#f4f2ec">TKStudios</p><p>We make Roblox games</p></div></div>
- <div class="in">
-  <h1 style="font-size:inherit"><img class="logo" src="img/nightwatch.png" alt="Operation Nightwatch"></h1>
-  <a class="play" href="https://www.roblox.com/games/113773572633955/OPERATION-NIGHTWATCH"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z"/></svg>Play free on Roblox</a>
-  <a class="pet" href="https://www.roblox.com/games/112751801514435/Sneak-a-pet"><img src="img/sneak.jpg" width="768" height="432" alt="Sneak a pet: an angry guard reaches for a player who carries an orange cat"><p>Sneak past the guard, grab a pet and bring it home.</p><span class="go"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z"/></svg>Play Sneak a pet</span></a>
-  <a class="row" href="https://discord.gg/nBErZB8xCJ"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg><div><b>Join our Discord</b><span>Updates, bug reports and people to play with</span></div></a>
-  <a class="row" href="https://www.roblox.com/communities/157038711/TKStudios"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z"/></svg><div><b>Join our Roblox group</b><span>Members get a bonus in both games</span></div></a>
-  <nav class="soc" aria-label="Social media">
-   <a href="https://www.tiktok.com/@tkstudios_"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><b>TikTok</b></a>
-   <a href="https://www.instagram.com/tk.studios_"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg><b>Instagram</b></a>
-   <a href="https://www.youtube.com/channel/UCOFTldnHzb8NeTJA0f9WwfA"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><b>YouTube</b></a>
-  </nav>
-  <section>
-   <h2>Operation Nightwatch codes</h2>
-   <div class="code"><div><b>STARTER</b><span>$5,000, 500 materials and a 20 minute boost</span></div><button data-c="STARTER">Copy</button></div>
-   <div class="code"><div><b>TECHRESET</b><span>One free tech tree reset</span></div><button data-c="TECHRESET">Copy</button></div>
-   <p class="how">Enter them in the game menu, under Codes.</p>
-  </section>
- </div>
- <section>
-  <h2 class="in">In Operation Nightwatch</h2>
-  <div class="strip" tabindex="0" aria-label="Pictures of Operation Nightwatch">
-   <figure><img src="img/base.jpg" alt="A base at night with glowing red machines" loading="lazy"><figcaption>Build a base through 7 tiers</figcaption></figure>
-   <figure><img src="img/tank.jpg" alt="A tank in the desert at night" loading="lazy"><figcaption>Drive tanks and trucks</figcaption></figure>
-   <figure><img src="img/helicopter.jpg" alt="A helicopter above a guarded wall" loading="lazy"><figcaption>Fly in and raid</figcaption></figure>
-   <figure><img src="img/jet.jpg" alt="Two fighter jets in the clouds" loading="lazy"><figcaption>Fight for the sky in a jet</figcaption></figure>
-  </div>
- </section>
- <section>
-  <h2 class="in">In Sneak a pet</h2>
-  <div class="strip wide" tabindex="0" aria-label="Pictures of Sneak a pet">
-   <figure><img src="img/pets.jpg" alt="Twelve cute pets together" loading="lazy"><figcaption>Collect more than 200 pets</figcaption></figure>
-   <figure><img src="img/eggs.jpg" alt="Five colourful eggs in front of the Pet Shop" loading="lazy"><figcaption>Hatch eggs</figcaption></figure>
-   <figure><img src="img/worlds.jpg" alt="Six guards from different worlds" loading="lazy"><figcaption>Open 25 themed worlds</figcaption></figure>
-  </div>
- </section>
- <footer class="in">TKStudios is an independent studio. Not affiliated with Roblox Corporation.</footer>
-</div>
-</main>
+<nav class="rail" aria-label="Games"></nav>
+<main></main>
+<footer class="in">TKStudios is an independent studio. Not affiliated with Roblox Corporation.</footer>
 <script>
 {
+// To add a game: one entry here, one theme (.t-id) in the styles, and its pictures in img/.
+const GAMES=[
+ {id:'nightwatch',name:'Operation Nightwatch',icon:'img/icon-nightwatch.jpg',bar:'#080b11',
+  url:'https://www.roblox.com/games/113773572633955/OPERATION-NIGHTWATCH',
+  hero:'img/hero.jpg',alt:'A soldier with night vision goggles and a rifle, with a helicopter and a tank behind',
+  logo:'<img src="img/nightwatch.png" alt="Operation Nightwatch" width="1000" height="195">',
+  group:'Members get a gift of cash and materials in the game',
+  codes:[['STARTER','$5,000, 500 materials and a 20 minute boost'],['TECHRESET','One free tech tree reset']],
+  pics:[['base','A base at night with glowing red machines','Build a base through 7 tiers'],['tank','A tank in the desert at night','Drive tanks and trucks'],['helicopter','A helicopter above a guarded wall','Fly in and raid'],['jet','Two fighter jets in the clouds','Fight for the sky in a jet']]},
+ {id:'sneak-a-pet',name:'Sneak a pet',icon:'img/icon-pet.jpg',bar:'#4a1fa3',
+  url:'https://www.roblox.com/games/112751801514435/Sneak-a-pet',
+  hero:'img/pet-hero.jpg',alt:'An orange cat in front of an angry guard',
+  logo:'<div class="word">Sneak a pet!</div>',
+  about:'Sneak past the guard, grab a pet and bring it home.',
+  group:'Pets of members earn 10% more',
+  codes:[],
+  pics:[['pets','Twelve cute pets together','Collect more than 200 pets'],['eggs','Five colourful eggs in front of the Pet Shop','Hatch eggs'],['worlds','Six guards from different worlds','Open 25 themed worlds']]},
+];
+const svg=p=>`<svg aria-hidden="true" viewBox="0 0 24 24">${p}</svg>`;
+const ROBLOX=svg('<path d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z"/>'),DISCORD=svg('<path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>'),TIKTOK=svg('<path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/>'),INSTAGRAM=svg('<path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/>'),YOUTUBE=svg('<path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>');
+const who='<div class="who"><img src="img/tkstudios.png" alt="" width="46" height="46"><div><b>TKStudios</b><p>We make Roblox games</p></div></div>';
+const page=g=>`<section class="game t-${g.id}" id="${g.id}">
+<div class="hero">${who}<img class="pic" src="${g.hero}" alt="${g.alt}"></div>
+<div class="rest">${who}
+ <div class="in">
+  <h1 class="logo">${g.logo}</h1>${g.about?`<p class="about">${g.about}</p>`:''}
+  <a class="play" href="${g.url}">${ROBLOX}Play free on Roblox</a>
+  <a class="row" href="https://discord.gg/nBErZB8xCJ">${DISCORD}<div><b>Join our Discord</b><span>Updates, bug reports and people to play with</span></div></a>
+  <a class="row" href="https://www.roblox.com/communities/157038711/TKStudios">${ROBLOX}<div><b>Join our Roblox group</b><span>${g.group}</span></div></a>
+  <nav class="soc" aria-label="Social media"><a href="https://www.tiktok.com/@tkstudios_">${TIKTOK}<b>TikTok</b></a><a href="https://www.instagram.com/tk.studios_">${INSTAGRAM}<b>Instagram</b></a><a href="https://www.youtube.com/channel/UCOFTldnHzb8NeTJA0f9WwfA">${YOUTUBE}<b>YouTube</b></a></nav>
+  ${g.codes.length?`<div class="part"><h2>Free codes</h2>${g.codes.map(([c,t])=>`<div class="code"><div><b>${c}</b><span>${t}</span></div><button data-c="${c}">Copy</button></div>`).join('')}<p class="how">Enter them in the game menu, under Codes.</p></div>`:''}
+ </div>
+ <div class="part"><h2 class="in">What you can do</h2><div class="strip in" tabindex="0" aria-label="Pictures of ${g.name}">${g.pics.map(([f,a,t])=>`<figure><img src="img/${f}.jpg" alt="${a}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('')}</div></div>
+</div></section>`;
+const main=document.querySelector('main'),rail=document.querySelector('.rail'),bar=document.querySelector('meta[name=theme-color]');
+main.innerHTML=GAMES.map(page).join('');
+rail.innerHTML='<i></i>'+GAMES.map(g=>`<button aria-label="${g.name}"><img src="${g.icon}" alt="" draggable="false"><span>${g.name}</span></button>`).join('');
+const backs=GAMES.map(g=>{const b=document.createElement('div');b.className='back t-'+g.id;document.body.prepend(b);return b});
+const games=[...main.children],dots=[...rail.querySelectorAll('button')],ring=rail.querySelector('i');
+let now=-1;
+const SLOT=88;
+function update(){
+  const mid=innerHeight*.45,i=Math.max(0,games.findLastIndex(s=>s.getBoundingClientRect().top<=mid));
+  const r=games[i].getBoundingClientRect();
+  // The ring moves towards the next game while you scroll through this one.
+  const end=games[i+1]?Math.min(1,Math.max(0,-r.top/r.height)):0;
+  ring.style.transform=`translateY(${(i+end)*SLOT}px)`;
+  if(i===now)return;
+  now=i;
+  rail.className='rail t-'+GAMES[i].id;
+  bar.content=GAMES[i].bar;
+  document.documentElement.style.background=GAMES[i].bar;
+  backs.forEach((b,n)=>b.classList.toggle('on',n===i));
+  dots.forEach((d,n)=>n===i?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));
+}
+addEventListener('scroll',update,{passive:true});addEventListener('resize',update);addEventListener('load',update);update();
+// Tap a game, or drag along the slider.
+let from=null,dragged=false;
+dots.forEach((d,n)=>d.addEventListener('click',()=>{if(!dragged)games[n].scrollIntoView()}));
+rail.addEventListener('pointerdown',e=>{from=e.clientY;dragged=false});
+addEventListener('pointermove',e=>{
+  if(from===null||(!dragged&&Math.abs(e.clientY-from)<7))return;
+  dragged=true;
+  const y=Math.min(GAMES.length-1,Math.max(0,(e.clientY-rail.getBoundingClientRect().top-32)/SLOT)),n=Math.floor(y),s=games[n];
+  scrollTo({top:s.offsetTop+(y-n)*s.offsetHeight,behavior:'instant'});
+});
+for(const x of['pointerup','pointercancel'])addEventListener(x,()=>{from=null});
+if(location.hash){const s=document.getElementById(location.hash.slice(1));if(s)s.scrollIntoView({behavior:'instant'})}
 document.querySelectorAll('button[data-c]').forEach(b=>b.addEventListener('click',async()=>{
   let ok=true;
   try{await navigator.clipboard.writeText(b.dataset.c)}
