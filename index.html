@@ -72,7 +72,7 @@ svg{fill:currentColor;display:block;flex:none}
 .soc a{display:grid;justify-items:center;gap:9px;padding:16px 2px 13px;background:var(--panel);border-radius:var(--r)}
 .soc b{font-size:clamp(13px,4vw,19px)}
 .part{margin-top:36px}
-.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:70px;scrollbar-width:none}
+.strip{display:flex;gap:10px;overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding-left:70px;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
 .strip figure{flex:0 0 82%;scroll-snap-align:start}
 .strip img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r);background:var(--panel)}
@@ -162,6 +162,28 @@ function update(){
   dots.forEach((d,n)=>n===i?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'));
 }
 addEventListener('scroll',update,{passive:true});addEventListener('resize',update);addEventListener('load',update);update();
+// The mouse wheel moves through the pictures, and the page again after the first or last one.
+let pageWheel=0;
+addEventListener('wheel',()=>{pageWheel=performance.now()},{passive:true});
+document.querySelectorAll('.strip').forEach(s=>{
+  let at=0,last=0,sum=0,step=0;
+  s.addEventListener('wheel',e=>{
+    const t=performance.now(),d=e.deltaY*(e.deltaMode?33:1);
+    // Leave sideways swipes, zooming and a page that is already scrolling past alone.
+    if(e.ctrlKey||e.shiftKey||!d||Math.abs(e.deltaX)>Math.abs(d)||t-pageWheel<250)return;
+    const max=s.scrollWidth-s.clientWidth,first=s.children[0].offsetLeft;
+    if(t-last>600){at=s.scrollLeft;sum=0}
+    const spots=[...s.children].map(f=>Math.min(max,f.offsetLeft-first)),to=d>0?spots.find(x=>x>at+4):spots.findLast(x=>x<at-4);
+    if(to===undefined&&t-step>350)return;
+    e.preventDefault();e.stopPropagation();
+    last=t;
+    if(sum*d<0)sum=0;
+    sum+=d;
+    if(to===undefined||Math.abs(sum)<50||t-step<200)return;
+    at=to;sum=0;step=t;
+    s.scrollTo({left:to,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+  },{passive:false});
+});
 // Tap a game, or drag along the slider.
 let from=null,dragged=false;
 dots.forEach((d,n)=>d.addEventListener('click',()=>{if(!dragged)games[n].scrollIntoView()}));
